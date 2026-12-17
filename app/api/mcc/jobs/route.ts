@@ -150,8 +150,10 @@ async function runProcessingJob(jobId: string, rows: Record<string, unknown>[], 
     const timSet = new Set(timResults.map((r: { cep: string }) => r.cep.trim()));
     const nioSet = new Set(nioResults.map((r: { cep: string }) => r.cep.trim()));
 
-    const claroCeps = validCeps.filter((c) => claroSet.has(c));
-    const claroPromoCeps = await resolveClaroPromoCeps(claroCeps, async (cities) => {
+    // Claro Promo = CEP na base Nio + cidade na lista Cidades Promo Claro.
+    // A base Claro não entra nessa regra.
+    const nioCeps = validCeps.filter((c) => nioSet.has(c));
+    const claroPromoCeps = await resolveClaroPromoCeps(nioCeps, async (cities) => {
       const promoResults = await prisma.cidadePromoClaro.findMany({
         where: { cidade: { in: cities } },
         select: { cidade: true },

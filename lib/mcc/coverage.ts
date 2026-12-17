@@ -50,18 +50,18 @@ export function buildCoverageString(hasClaro: boolean, claroPromo: boolean, hasT
 }
 
 /**
- * Given the Claro-covered CEPs from a batch, resolves their city via opencep.com
+ * Given the Nio-covered CEPs from a batch, resolves their city via opencep.com
  * and returns the subset that sits in a "Claro Promo" eligible city. The actual
  * promo-city lookup is injected so this module stays free of Prisma imports.
  */
 export async function resolveClaroPromoCeps(
-  claroCeps: string[],
+  nioCeps: string[],
   checkPromoCities: (normalizedCities: string[]) => Promise<Set<string>>,
 ): Promise<Set<string>> {
-  if (claroCeps.length === 0) return new Set();
+  if (nioCeps.length === 0) return new Set();
 
   const cityMap = new Map<string, string>();
-  const cities = await resolveInBatches(claroCeps, OPENCEP_CONCURRENCY, async (cep) => {
+  const cities = await resolveInBatches(nioCeps, OPENCEP_CONCURRENCY, async (cep) => {
     const city = await fetchCity(cep);
     return { cep, city };
   });
